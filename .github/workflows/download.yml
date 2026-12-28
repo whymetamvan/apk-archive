@@ -24,6 +24,20 @@ jobs:
           docker run --rm -v "$PWD/unduhan:/output" \
             ghcr.io/efforg/apkeep:stable -a "$PAKET" -d apk-pure -o acknowledge_dangers=true /output
           ls -lh unduhan
+      - name: Ganti nama file
+        run: |
+          python3 - <<'PY'
+          import json, re, zipfile
+          from pathlib import Path
+
+          for f in Path("unduhan").glob("*.xapk"):
+              with zipfile.ZipFile(f) as z:
+                  info = json.loads(z.read("manifest.json"))
+              nama = f"{info['name']}_{info['version_name']}_APKPure"
+              nama = re.sub(r'[\\/:*?"<>|\r\n]', "", nama)
+              baru = f.rename(f.with_name(nama + f.suffix))
+              print(baru.name)
+          PY
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ inputs.paket }}
