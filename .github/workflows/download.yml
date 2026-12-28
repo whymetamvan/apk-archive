@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir -p unduhan
           docker run --rm -v "$PWD/unduhan:/output" \
-            ghcr.io/efforg/apkeep:stable -a "$PAKET" -d apk-pure /output
+            ghcr.io/efforg/apkeep:stable -a "$PAKET" -d apk-pure -o acknowledge_dangers=true /output
           ls -lh unduhan
       - uses: actions/upload-artifact@v6
         with:
