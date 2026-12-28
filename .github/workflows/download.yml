@@ -16,18 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install requests
-      - name: Unduh aplikasi
+      - name: Unduh dengan apkeep
         env:
           PAKET: ${{ inputs.paket }}
-        run: python apkpure_downloader.py "$PAKET" -o unduhan
+        run: |
+          mkdir -p unduhan
+          docker run --rm -v "$PWD/unduhan:/output" \
+            ghcr.io/efforg/apkeep:stable -a "$PAKET" /output
+          ls -lh unduhan
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ inputs.paket }}
           path: unduhan/
+          if-no-files-found: error
           compression-level: 0
           retention-days: 3
