@@ -9,13 +9,15 @@ on:
         default: "com.dts.freefireth"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   unduh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v5
+
       - name: Unduh dengan apkeep
         env:
           PAKET: ${{ inputs.paket }}
@@ -38,10 +40,34 @@ jobs:
               baru = f.rename(f.with_name(nama + f.suffix))
               print(baru.name)
           PY
-      - uses: actions/upload-artifact@v6
-        with:
-          name: ${{ inputs.paket }}
-          path: unduhan/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
+      - name: Push ke repo dengan Git LFS
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git lfs install --local
+          git lfs track "apk/**"
+
+          mkdir -p apk
+          for f in unduhan/*.*apk; do
+            hash=$(sha256sum "$f" | cut -d' ' -f1)
+            if grep -rq "$hash" apk; then
+              echo "Sudah ada di repo: $f"
+              continue
+            fi
+            nama=$(basename "$f")
+            tujuan="apk/$nama"
+            if [ -e "$tujuan" ]; then
+              tujuan="apk/${nama%.*}_$(date +%Y%m%d-%H%M%S).${nama##*.}"
+            fi
+            cp "$f" "$tujuan"
+          done
+          git add .gitattributes apk
+
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan."
+            exit 0
+          fi
+          git commit -m "Tambah $PAKET"
+          git push
+        env:
+          PAKET: ${{ inputs.paket }}
