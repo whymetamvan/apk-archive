@@ -1,0 +1,33 @@
+name: Unduh APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      paket:
+        description: "Nama paket aplikasi"
+        required: true
+        default: "com.dts.freefireth"
+
+permissions:
+  contents: read
+
+jobs:
+  unduh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Unduh aplikasi
+        env:
+          PAKET: ${{ inputs.paket }}
+        run: python apkpure_downloader.py "$PAKET" -o unduhan
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ inputs.paket }}
+          path: unduhan/
+          compression-level: 0
+          retention-days: 3
