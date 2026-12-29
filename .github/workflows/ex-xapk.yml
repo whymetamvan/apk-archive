@@ -1,5 +1,5 @@
 
-name: Extract Free Fire XAPK
+name: Extract Free Fire APK and OBB
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
 
       - name: Download XAPK
         run: |
-          mkdir -p temp output/apk output/obb output/obb_extracted
+          mkdir -p temp
 
           curl -L --fail --retry 3 \
             "https://media.githubusercontent.com/media/whymetamvan/apk-archive/main/apk/Free%20Fire_1.135.1_APKPure.xapk" \
@@ -35,31 +35,63 @@ jobs:
 
       - name: Extract XAPK
         run: |
-          unzip -o temp/freefire.xapk -d temp/extracted
+          mkdir -p temp/extracted
+
+          unzip -o temp/freefire.xapk \
+            -d temp/extracted
 
       - name: Separate APK and OBB
         run: |
+          mkdir -p output/apk output/obb
+
           find temp/extracted -type f -iname "*.apk" \
             -exec cp {} output/apk/ \;
 
           find temp/extracted -type f -iname "*.obb" \
             -exec cp {} output/obb/ \;
 
+      - name: Extract APK contents
+        run: |
+          mkdir -p output/apk_extracted
+
+          for file in output/apk/*.apk; do
+            [ -f "$file" ] || continue
+
+            name=$(basename "$file" .apk)
+
+            mkdir -p "output/apk_extracted/$name"
+
+            echo "Extracting APK: $name"
+
+            unzip -o "$file" \
+              -d "output/apk_extracted/$name"
+          done
+
       - name: Extract OBB contents
         run: |
+          mkdir -p output/obb_extracted
+
           for file in output/obb/*.obb; do
             [ -f "$file" ] || continue
 
             name=$(basename "$file" .obb)
+
             mkdir -p "output/obb_extracted/$name"
+
+            echo "Extracting OBB: $name"
 
             if unzip -t "$file" >/dev/null 2>&1; then
               unzip -o "$file" \
                 -d "output/obb_extracted/$name"
             else
-              echo "OBB bukan arsip ZIP: $file"
+              echo "OBB is not a ZIP archive: $name"
             fi
           done
+
+      - name: Generate file list
+        run: |
+          find output -type f | sort \
+            > output/file-list.txt
 
       - name: Commit and Push
         run: |
@@ -69,8 +101,8 @@ jobs:
           git add output/
 
           if ! git diff --cached --quiet; then
-            git commit -m "Extract Free Fire XAPK"
+            git commit -m "Extract APK and OBB contents"
             git push
           else
-            echo "Tidak ada perubahan."
+            echo "No changes to commit"
           fi
