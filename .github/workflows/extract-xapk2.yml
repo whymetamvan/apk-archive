@@ -1,0 +1,173 @@
+
+name: Full XAPK and APK Extraction
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+
+      # 2. Install tools
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip apktool file
+          git lfs install --local
+
+      # 3. Download XAPK
+      - name: Download XAPK
+        run: |
+          mkdir -p downloads
+
+          curl -fL --retry 3 \
+            "https://media.githubusercontent.com/media/whymetamvan/apk-archive/main/apk/Free%20Fire_1.135.1_APKPure.xapk" \
+            -o downloads/free-fire.xapk
+
+          echo "Downloaded file:"
+          ls -lh downloads/free-fire.xapk
+          file downloads/free-fire.xapk
+
+      # 4. Validate XAPK
+      - name: Validate XAPK
+        run: |
+          if [ ! -s downloads/free-fire.xapk ]; then
+            echo "XAPK is empty!"
+            exit 1
+          fi
+
+          if ! unzip -t downloads/free-fire.xapk; then
+            echo "Invalid XAPK archive!"
+            exit 1
+          fi
+
+      # 5. Extract XAPK
+      - name: Extract XAPK
+        run: |
+          mkdir -p extracted/xapk_contents
+
+          unzip -o downloads/free-fire.xapk \
+            -d extracted/xapk_contents
+
+          echo "XAPK contents:"
+          find extracted/xapk_contents -type f
+
+      # 6. Find and extract all APK files
+      - name: Extract APK Contents
+        run: |
+          mkdir -p extracted/apk_contents
+          mkdir -p extracted/decompiled
+
+          mapfile -d '' APK_FILES < <(
+            find extracted/xapk_contents \
+              -type f -iname "*.apk" -print0
+          )
+
+          if [ "${#APK_FILES[@]}" -eq 0 ]; then
+            echo "No APK files found!"
+            exit 1
+          fi
+
+          for APK in "${APK_FILES[@]}"; do
+            NAME=$(basename "$APK" .apk)
+
+            echo "================================"
+            echo "Processing: $NAME"
+            echo "================================"
+
+            # Extract raw APK contents
+            mkdir -p "extracted/apk_contents/$NAME"
+
+            unzip -o "$APK" \
+              -d "extracted/apk_contents/$NAME"
+
+            # Decompile APK using APKTool
+            mkdir -p "extracted/decompiled/$NAME"
+
+            apktool d -f "$APK" \
+              -o "extracted/decompiled/$NAME" || {
+                echo "WARNING: APKTool failed for $NAME"
+                echo "Raw extraction is still available."
+              }
+          done
+
+      # 7. Show final directory structure
+      - name: Generate Extraction Report
+        run: |
+          echo "## Full Extraction Report" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+
+          find extracted -maxdepth 3 -type d \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "## File Sizes" >> "$GITHUB_STEP_SUMMARY"
+          du -sh extracted/* >> "$GITHUB_STEP_SUMMARY"
+
+      # 8. Configure Git LFS
+      - name: Configure Git LFS
+        run: |
+          git lfs track "*.apk"
+          git lfs track "*.obb"
+          git lfs track "*.so"
+          git lfs track "*.dex"
+          git lfs track "*.dat"
+          git lfs track "*.bin"
+          git lfs track "*.png"
+          git lfs track "*.webp"
+          git lfs track "*.jpg"
+          git lfs track "*.mp4"
+          git lfs track "*.ogg"
+          git lfs track "*.wav"
+
+      # 9. Commit and Push
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .gitattributes extracted/
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Full Extract Free Fire XAPK and APK"
+
+          # Upload LFS objects first
+          git lfs push origin "$GITHUB_REF_NAME"
+
+          # Push repository commit
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      # 10. Final summary
+      - name: Final Summary
+        if: success()
+        run: |
+          echo "## Extraction Completed Successfully" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "All available APK files processed." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Total extracted size:" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          du -sh extracted \
+            >> "$GITHUB_STEP_SUMMARY"
