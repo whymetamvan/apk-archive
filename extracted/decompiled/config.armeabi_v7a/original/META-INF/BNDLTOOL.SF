@@ -1,0 +1,95 @@
+Signature-Version: 1.0
+Created-By: 1.0 (Android)
+SHA1-Digest-Manifest: KPA3RTrnhuaHp+1hQI6AIPcKchk=
+X-Android-APK-Signed: 2, 3
+
+Name: AndroidManifest.xml
+SHA1-Digest: 8KDVP1bTQ+mNuCX5GqjLJjs9aNM=
+
+Name: lib/armeabi-v7a/libCustomVideoPlayer.so
+SHA1-Digest: 9ThFA30MrcP3nd5AbBVsFXXA45Q=
+
+Name: lib/armeabi-v7a/libFFWebRequest.so
+SHA1-Digest: /+j4G8r7Lfkcm/wjw2lN8npINP4=
+
+Name: lib/armeabi-v7a/libFirebaseCppAnalytics.so
+SHA1-Digest: znndRLBt82bdgjLz3zVlJnffYdE=
+
+Name: lib/armeabi-v7a/libFirebaseCppApp-12_10_0.so
+SHA1-Digest: nwmm0v1bL41vyjcs0n0ECCSc8JM=
+
+Name: lib/armeabi-v7a/libFirebaseCppCrashlytics.so
+SHA1-Digest: iLdChTXloi7vRJja5bnRntV4y7M=
+
+Name: lib/armeabi-v7a/libFirebaseCppMessaging.so
+SHA1-Digest: USxhHVyz/ns4Tv6YWZ+xfL1R6jc=
+
+Name: lib/armeabi-v7a/libFirebaseCppTransport.so
+SHA1-Digest: nlFuZUQR7t1x+YIUBvr57tmYhWc=
+
+Name: lib/armeabi-v7a/libGGP.so
+SHA1-Digest: 2CnnpYt7RGWc651P2a7at/jeP1A=
+
+Name: lib/armeabi-v7a/libOpSysExtCamera2.so
+SHA1-Digest: vwPFrYdRf+prlyz5bB5q/R+Z6fc=
+
+Name: lib/armeabi-v7a/libandroidx.graphics.path.so
+SHA1-Digest: 6Y26tOScSKZxvG4YcvOAY8K9/pA=
+
+Name: lib/armeabi-v7a/libanogs.so
+SHA1-Digest: OJNs5LeVOPsPnk0CdyHx6de8mS8=
+
+Name: lib/armeabi-v7a/libanort.so
+SHA1-Digest: FEfIhifd5c81xczLZ3UzobntpEw=
+
+Name: lib/armeabi-v7a/libcrashlytics-common.so
+SHA1-Digest: JMNYRnznm2sdsrz66YM/BXAegws=
+
+Name: lib/armeabi-v7a/libcrashlytics-handler.so
+SHA1-Digest: +dwbidtdBTulobfetJZm1+ps+I0=
+
+Name: lib/armeabi-v7a/libcrashlytics-trampoline.so
+SHA1-Digest: BVvubx1lhuFM/2N68/4fxDEHXJg=
+
+Name: lib/armeabi-v7a/libcrashlytics.so
+SHA1-Digest: 9a1SVC2DEM8+IW5bjGO2F0HaCeI=
+
+Name: lib/armeabi-v7a/libdatastore_shared_counter.so
+SHA1-Digest: dIjL6ggdl5F4BZ8T2fwJoOFoW/Y=
+
+Name: lib/armeabi-v7a/libff_voice_engine.so
+SHA1-Digest: Zov8DV8zRKydXXc/NZkoa1dddgA=
+
+Name: lib/armeabi-v7a/libffutil.so
+SHA1-Digest: UTMahK+JC3EULfd3wlDarQDANZ8=
+
+Name: lib/armeabi-v7a/libfreetype.so
+SHA1-Digest: YQ/9tg0HUYsHfY2+knWppnlh61o=
+
+Name: lib/armeabi-v7a/libgpdeku.so
+SHA1-Digest: tHQGBRt/DCN6hRdFcfTUDwEc730=
+
+Name: lib/armeabi-v7a/libharfbuzz.so
+SHA1-Digest: u3MSo7qWtXuYQJnV0wJuAOnNEcQ=
+
+Name: lib/armeabi-v7a/libil2cpp.so
+SHA1-Digest: 9aSXJ257L5S5w7fBi4CPHIy8p70=
+
+Name: lib/armeabi-v7a/libmain.so
+SHA1-Digest: wI2PZ8xgWPsTqUlECFRcGk8B0Gk=
+
+Name: lib/armeabi-v7a/libmp3lame.so
+SHA1-Digest: sgqXnBlP2wVs5ME1X4zmq4Opgok=
+
+Name: lib/armeabi-v7a/libunity.so
+SHA1-Digest: GpKk+IKsZoMAUU6UpafZQEwPncc=
+
+Name: lib/armeabi-v7a/libunity_encoder_plugin.so
+SHA1-Digest: DkkZ2P4f5eH6JrBWRiknoftSxW4=
+
+Name: lib/armeabi-v7a/libvodka.so
+SHA1-Digest: wtnnZZBFiAorgjnxTPN7mbUyw2c=
+
+Name: stamp-cert-sha256
+SHA1-Digest: Bs40BvDZ1xrbgQrPTD2x5w/NfHQ=
+

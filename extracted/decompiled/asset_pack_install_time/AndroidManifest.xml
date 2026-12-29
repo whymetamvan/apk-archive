@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest android:versionCode="2019121489" android:isFeatureSplit="true" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" package="com.dts.freefireth" platformBuildVersionCode="36" platformBuildVersionName="16" split="asset_pack_install_time"
+  xmlns:dist="http://schemas.android.com/apk/distribution"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <dist:module dist:type="asset-pack">
+        <dist:delivery>
+            <dist:install-time />
+        </dist:delivery>
+        <dist:fusing dist:include="true" />
+    </dist:module>
+    <application android:hasCode="false" />
+</manifest>
