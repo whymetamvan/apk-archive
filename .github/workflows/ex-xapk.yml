@@ -1,0 +1,76 @@
+
+name: Extract Free Fire XAPK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip zip
+
+      - name: Download XAPK
+        run: |
+          mkdir -p temp output/apk output/obb output/obb_extracted
+
+          curl -L --fail --retry 3 \
+            "https://media.githubusercontent.com/media/whymetamvan/apk-archive/main/apk/Free%20Fire_1.135.1_APKPure.xapk" \
+            -o temp/freefire.xapk
+
+      - name: Extract XAPK
+        run: |
+          unzip -o temp/freefire.xapk -d temp/extracted
+
+      - name: Separate APK and OBB
+        run: |
+          find temp/extracted -type f -iname "*.apk" \
+            -exec cp {} output/apk/ \;
+
+          find temp/extracted -type f -iname "*.obb" \
+            -exec cp {} output/obb/ \;
+
+      - name: Extract OBB contents
+        run: |
+          for file in output/obb/*.obb; do
+            [ -f "$file" ] || continue
+
+            name=$(basename "$file" .obb)
+            mkdir -p "output/obb_extracted/$name"
+
+            if unzip -t "$file" >/dev/null 2>&1; then
+              unzip -o "$file" \
+                -d "output/obb_extracted/$name"
+            else
+              echo "OBB bukan arsip ZIP: $file"
+            fi
+          done
+
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add output/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Free Fire XAPK"
+            git push
+          else
+            echo "Tidak ada perubahan."
+          fi
