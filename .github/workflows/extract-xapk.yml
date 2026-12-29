@@ -1,16 +1,8 @@
-name: Extract XAPK
+
+name: Extract XAPK and Push to Repository
 
 on:
   workflow_dispatch:
-    inputs:
-      url:
-        description: "Link file XAPK"
-        required: true
-        default: "https://github.com/whymetamvan/apk-archive/raw/main/apk/Free%20Fire_1.135.1_APKPure.xapk"
-      output_dir:
-        description: "Nama folder hasil (tanpa spasi)"
-        required: true
-        default: "hasil"
 
 permissions:
   contents: write
@@ -18,67 +10,54 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    env:
-      URL: ${{ inputs.url }}
-      OUT: ${{ inputs.output_dir }}
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
 
-      - name: Cek nama folder
+      - name: Install dependencies
         run: |
-          [[ "$OUT" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Nama folder tidak valid"; exit 1; }
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          git lfs install
 
       - name: Download XAPK
         run: |
-          curl -fL --retry 3 -o "$RUNNER_TEMP/app.xapk" "$URL"
-          ls -lh "$RUNNER_TEMP/app.xapk"
-          unzip -tq "$RUNNER_TEMP/app.xapk"
+          mkdir -p downloads
+          curl -fL --retry 3 \
+            "https://raw.githubusercontent.com/whymetamvan/apk-archive/main/apk/Free%20Fire_1.135.1_APKPure.xapk" \
+            -o downloads/free-fire.xapk
 
-      - name: Ekstrak XAPK dan APK di dalamnya
+      - name: Extract XAPK
         run: |
-          git rm -r -q --ignore-unmatch "$OUT"
-          rm -rf "$OUT"
-          mkdir -p "$OUT"
-          unzip -q "$RUNNER_TEMP/app.xapk" -d "$OUT"
+          mkdir -p extracted
+          unzip -o downloads/free-fire.xapk -d extracted
 
-          find "$OUT" -maxdepth 1 -type f -name '*.apk' -print0 |
-          while IFS= read -r -d '' apk; do
-            unzip -q "$apk" -d "${apk%.apk}"
-            rm "$apk"
-          done
+          echo "Extracted files:"
+          find extracted -type f
 
-      - name: Lacak file besar dengan Git LFS
+      - name: Configure Git LFS
         run: |
-          # File di atas 45 MB disimpan utuh lewat LFS
-          git lfs install --local
-          find "$OUT" -type f -size +45M -print0 |
-          while IFS= read -r -d '' f; do
-            git lfs track --filename "$f"
-          done
-          if [ -f .gitattributes ]; then git add .gitattributes; fi
+          git lfs track "*.apk"
+          git lfs track "*.obb"
+          git lfs track "*.xapk"
+          git lfs track "*.zip"
+          git lfs track "*.dat"
 
-      - name: Commit dan push bertahap
+      - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          push_batch() {
-            git diff --cached --quiet && return 0
-            git commit -q -m "Ekstrak XAPK (batch $1)"
-            git push
-          }
+          git add .gitattributes extracted/
 
-          total=0
-          batch=1
-          while IFS= read -r -d '' f; do
-            git --literal-pathspecs add -f -- "$f"
-            total=$((total + $(stat -c%s "$f")))
-            if (( total > 500000000 )); then
-              push_batch "$batch"
-              batch=$((batch + 1))
-              total=0
-            fi
-          done < <(find "$OUT" -type f -print0)
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
 
-          push_batch "$batch"
+          git commit -m "Extract Free Fire XAPK"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
