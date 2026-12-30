@@ -1,0 +1,106 @@
+
+name: Download APK & Commit
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_url:
+        description: "Custom URL APK"
+        required: true
+        type: string
+        default: "https://github.com/mmaazimran/astute-beta-server/releases/download/v1.135.1/astute-beta-server-ob56-1.135.1.apk"
+
+      folder_name:
+        description: "Nama folder penyimpanan"
+        required: true
+        type: string
+        default: "apk"
+
+      file_name:
+        description: "Nama file APK (kosong = otomatis)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download APK
+        env:
+          DOWNLOAD_URL: ${{ inputs.download_url }}
+          FOLDER_NAME: ${{ inputs.folder_name }}
+          FILE_NAME: ${{ inputs.file_name }}
+        run: |
+          set -euo pipefail
+
+          # Validasi URL
+          if [[ "$DOWNLOAD_URL" != https://* ]]; then
+            echo "Error: URL harus menggunakan HTTPS"
+            exit 1
+          fi
+
+          # Validasi nama folder
+          if [[ ! "$FOLDER_NAME" =~ ^[a-zA-Z0-9._-]+$ ]] || \
+             [[ "$FOLDER_NAME" == "." || "$FOLDER_NAME" == ".." ]]; then
+            echo "Error: Nama folder tidak valid"
+            exit 1
+          fi
+
+          # Ambil nama file otomatis dari URL jika kosong
+          if [[ -z "$FILE_NAME" ]]; then
+            FILE_NAME=$(python3 -c \
+              'import sys, urllib.parse, os; print(os.path.basename(urllib.parse.urlparse(sys.argv[1]).path))' \
+              "$DOWNLOAD_URL")
+          fi
+
+          # Validasi nama file
+          if [[ ! "$FILE_NAME" =~ ^[a-zA-Z0-9._-]+$ ]] || \
+             [[ "$FILE_NAME" == "." || "$FILE_NAME" == ".." ]]; then
+            echo "Error: Nama file tidak valid"
+            exit 1
+          fi
+
+          if [[ "$FILE_NAME" != *.apk ]]; then
+            echo "Error: File harus berekstensi .apk"
+            exit 1
+          fi
+
+          mkdir -p "$FOLDER_NAME"
+
+          echo "Downloading: $DOWNLOAD_URL"
+          echo "Folder: $FOLDER_NAME"
+          echo "Filename: $FILE_NAME"
+
+          curl -fL --retry 3 \
+            "$DOWNLOAD_URL" \
+            -o "$FOLDER_NAME/$FILE_NAME"
+
+          # Pastikan file tidak kosong
+          test -s "$FOLDER_NAME/$FILE_NAME"
+
+          echo "DOWNLOAD_PATH=$FOLDER_NAME/$FILE_NAME" >> "$GITHUB_ENV"
+
+      - name: Commit & Push APK
+        run: |
+          set -e
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- "$DOWNLOAD_PATH"
+
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk di-commit."
+            exit 0
+          fi
+
+          git commit -m "Add APK: $(basename "$DOWNLOAD_PATH")"
+          git push
